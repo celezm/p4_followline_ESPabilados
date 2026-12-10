@@ -9,6 +9,20 @@
 #define PIN_ITR20001_MIDDLE A1
 #define PIN_ITR20001_RIGHT  A0
 
+#define PIN_Motor_STBY 3
+#define PIN_Motor_AIN_1 7
+#define PIN_Motor_PWMA 5
+#define PIN_Motor_BIN_1 8
+#define PIN_Motor_PWMB 6
+
+#define BASE_SPEED 80
+#define SEARCH_SPEED 80
+#define SEARCH_INNER 0
+#define KP 0.08
+#define KI 0.0
+#define KD 0.0
+#define INTEGRAL_MAX 3000
+
 #define PIN_RBGLED 4
 #define NUM_LEDS 1
 
@@ -37,6 +51,7 @@ CRGB leds[NUM_LEDS];
 
 volatile bool espReady = false;
 volatile bool lapRunning = false;
+volatile bool emergencyStop = false;
 volatile unsigned long lapStart = 0;
 volatile unsigned long totalReadings = 0;
 volatile unsigned long lineReadings = 0;
@@ -111,6 +126,26 @@ int readDistanceCm()
   return duration * 0.0343 / 2.0;
 }
 
+void setMotor(int pinDir, int pinPwm, int speed)
+{
+  if (speed >= 0) {
+    digitalWrite(pinDir, HIGH);
+  } else {
+    digitalWrite(pinDir, LOW);
+    speed = -speed;
+  }
+  if (speed > 255) {
+    speed = 255;
+  }
+  analogWrite(pinPwm, speed);
+}
+
+void setMotors(int left, int right)
+{
+  setMotor(PIN_Motor_BIN_1, PIN_Motor_PWMB, left);
+  setMotor(PIN_Motor_AIN_1, PIN_Motor_PWMA, right);
+}
+
 int median3(int a, int b, int c)
 {
   if ((a <= b && b <= c) || (c <= b && b <= a)) {
@@ -128,6 +163,10 @@ static void TaskLine(void* pvParameters)
   bool lineLost = false;
   int missCount = 0;
   int ledState = -1;
+  int lastError = 0;
+  int prevError = 0;
+  long integral = 0;
+  bool wasSeen = false;
 
   while (1)
   {
@@ -145,6 +184,36 @@ static void TaskLine(void* pvParameters)
         leds[0] = CRGB::Red;
       }
       FastLED.show();
+    }
+
+    if (lapRunning && !emergencyStop) {
+      if (seen) {
+        int error = right - left;
+
+        if (!wasSeen) {
+          prevError = error;
+        }
+
+        integral += error;
+        integral = constrain(integral, -INTEGRAL_MAX, INTEGRAL_MAX);
+        int derivative = error - prevError;
+        prevError = error;
+        lastError = error;
+
+        int correction = KP * error + KI * integral + KD * derivative;
+        int leftSpeed = constrain(BASE_SPEED + correction, 0, 255);
+        int rightSpeed = constrain(BASE_SPEED - correction, 0, 255);
+        setMotors(leftSpeed, rightSpeed);
+      } else if (lastError > 0) {
+        integral = 0;
+        setMotors(SEARCH_SPEED, SEARCH_INNER);
+      } else {
+        integral = 0;
+        setMotors(SEARCH_INNER, SEARCH_SPEED);
+      }
+      wasSeen = seen;
+    } else {
+      setMotors(0, 0);
     }
 
     if (lapRunning) {
@@ -187,6 +256,13 @@ static void TaskUltrasonic(void* pvParameters)
     readings[index] = readDistanceCm();
     index = (index + 1) % 3;
     distance = median3(readings[0], readings[1], readings[2]);
+
+    if (distance <= OBSTACLE_CM) {
+      emergencyStop = true;
+      setMotors(0, 0);
+    } else if (distance > CLEAR_CM) {
+      emergencyStop = false;
+    }
 
     if (!obstacle && distance <= OBSTACLE_CM) {
       obstacle = true;
@@ -278,6 +354,14 @@ void setup()
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
 
+  pinMode(PIN_Motor_STBY, OUTPUT);
+  pinMode(PIN_Motor_AIN_1, OUTPUT);
+  pinMode(PIN_Motor_PWMA, OUTPUT);
+  pinMode(PIN_Motor_BIN_1, OUTPUT);
+  pinMode(PIN_Motor_PWMB, OUTPUT);
+  digitalWrite(PIN_Motor_STBY, HIGH);
+  setMotors(0, 0);
+
   FastLED.addLeds<NEOPIXEL, PIN_RBGLED>(leds, NUM_LEDS);
   FastLED.setBrightness(30);
 
@@ -287,7 +371,7 @@ void setup()
 
   BaseType_t result;
 
-  result = xTaskCreate(TaskLine, "Line", 128, NULL, 4, NULL);
+  result = xTaskCreate(TaskLine, "Line", 160, NULL, 4, NULL);
   Serial.println(result == pdPASS ? F("Line OK") : F("Line ERROR"));
 
   result = xTaskCreate(TaskUltrasonic, "Ultrasonic", 128, NULL, 3, NULL);
