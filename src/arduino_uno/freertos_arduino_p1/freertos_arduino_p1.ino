@@ -15,12 +15,12 @@
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
 
-#define BASE_SPEED 122
-#define SEARCH_SPEED 80
+#define BASE_SPEED 160
+#define SEARCH_SPEED 100
 #define SEARCH_INNER 0
 // #define KP 0.06
 #define KI 0.0
-#define KD 0.12
+#define KD 0.14
 #define INTEGRAL_MAX 3000
 
 #define PIN_RBGLED 4
@@ -29,7 +29,7 @@
 #define LINE_THRESHOLD 500
 #define LOST_COUNT 5
 
-#define OBSTACLE_CM 8
+#define OBSTACLE_CM 10
 #define SLOW_DOWN_CM 20
 #define CLEAR_CM 15
 #define NO_ECHO 999
@@ -193,8 +193,7 @@ static void TaskLine(void* pvParameters)
     if (lapRunning && !emergencyStop) {
       if (seen) {
         long error = (long)(right - left); // * 1000 / (left + middle + right);
-        // Serial.print("Error: ");
-        // Serial.println(error);
+        
 
         if (!wasSeen) {
           prevError = error;
@@ -207,12 +206,14 @@ static void TaskLine(void* pvParameters)
         lastError = error;
 
         if (middle < LINE_THRESHOLD) {
-          KP = 0.1;
+          KP = 0.28;
         } else {
-          KP = 0.06;
+          KP = 0.14;
         }
 
         int correction = KP * error + KI * integral + KD * derivative;
+        Serial.print("Error: ");
+        Serial.println(correction);
         int leftSpeed = constrain(BASE_SPEED + correction, 0, 255);
         int rightSpeed = constrain(BASE_SPEED - correction, 0, 255);
 
