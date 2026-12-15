@@ -15,12 +15,12 @@
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
 
-#define BASE_SPEED 80
+#define BASE_SPEED 122
 #define SEARCH_SPEED 80
 #define SEARCH_INNER 0
-#define KP 0.08
+// #define KP 0.06
 #define KI 0.0
-#define KD 0.0
+#define KD 0.12
 #define INTEGRAL_MAX 3000
 
 #define PIN_RBGLED 4
@@ -30,6 +30,7 @@
 #define LOST_COUNT 5
 
 #define OBSTACLE_CM 10
+#define SLOW_DOWN_CM 20
 #define CLEAR_CM 15
 #define NO_ECHO 999
 
@@ -51,6 +52,7 @@ CRGB leds[NUM_LEDS];
 
 volatile bool espReady = false;
 volatile bool lapRunning = false;
+volatile bool aproachEnd = false;
 volatile bool emergencyStop = false;
 volatile unsigned long lapStart = 0;
 volatile unsigned long totalReadings = 0;
@@ -62,6 +64,8 @@ volatile unsigned long visibleLine = 0;
 
 char line[32];
 int len = 0;
+
+volatile float KP = 0.06;
 
 void sendMsg(byte type)
 {
@@ -188,7 +192,9 @@ static void TaskLine(void* pvParameters)
 
     if (lapRunning && !emergencyStop) {
       if (seen) {
-        int error = right - left;
+        long error = (long)(right - left); // * 1000 / (left + middle + right);
+        // Serial.print("Error: ");
+        // Serial.println(error);
 
         if (!wasSeen) {
           prevError = error;
@@ -200,10 +206,25 @@ static void TaskLine(void* pvParameters)
         prevError = error;
         lastError = error;
 
+        if (middle < LINE_THRESHOLD) {
+          KP = 0.1;
+        } else {
+          KP = 0.06;
+        }
+
         int correction = KP * error + KI * integral + KD * derivative;
         int leftSpeed = constrain(BASE_SPEED + correction, 0, 255);
         int rightSpeed = constrain(BASE_SPEED - correction, 0, 255);
+
         setMotors(leftSpeed, rightSpeed);
+
+        if (aproachEnd) {
+          int correction = KP * error + KI * integral + KD * derivative;
+          int leftSpeed = constrain(60 + correction, 0, 255);
+          int rightSpeed = constrain(60 - correction, 0, 255);
+          setMotors(leftSpeed, rightSpeed);
+        }
+
       } else if (lastError > 0) {
         integral = 0;
         setMotors(SEARCH_SPEED, SEARCH_INNER);
@@ -259,9 +280,13 @@ static void TaskUltrasonic(void* pvParameters)
 
     if (distance <= OBSTACLE_CM) {
       emergencyStop = true;
+      aproachEnd = false;
       setMotors(0, 0);
+    } else if (distance < SLOW_DOWN_CM) {
+      aproachEnd = true;
     } else if (distance > CLEAR_CM) {
       emergencyStop = false;
+      aproachEnd = false;
     }
 
     if (!obstacle && distance <= OBSTACLE_CM) {
