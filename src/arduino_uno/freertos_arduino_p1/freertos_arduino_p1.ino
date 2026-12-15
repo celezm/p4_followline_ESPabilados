@@ -29,7 +29,7 @@
 #define LINE_THRESHOLD 500
 #define LOST_COUNT 5
 
-#define OBSTACLE_CM 10
+#define OBSTACLE_CM 8
 #define SLOW_DOWN_CM 20
 #define CLEAR_CM 15
 #define NO_ECHO 999
