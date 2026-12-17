@@ -173,7 +173,7 @@ static void TaskLine(void* pvParameters)
   int prevError = 0;
   long integral = 0;
   bool wasSeen = false;
-  int lastCorrection = 0;
+  long lastSeen = 0;
 
   while (1)
   {
@@ -216,7 +216,6 @@ static void TaskLine(void* pvParameters)
         }
 
         int correction = KP * error + KI * integral + KD * derivative;
-        lastCorrection = correction;
         int leftSpeed = constrain(BASE_SPEED + correction, 0, 255);
         int rightSpeed = constrain(BASE_SPEED - correction, 0, 255);
 
@@ -224,18 +223,30 @@ static void TaskLine(void* pvParameters)
 
         if (aproachEnd) {
           int correction = KP * error + KI * integral + KD * derivative;
-          lastCorrection = correction;
           int leftSpeed = constrain(60 + correction, 0, 255);
           int rightSpeed = constrain(60 - correction, 0, 255);
           setMotors(leftSpeed, rightSpeed);
         }
 
-      } else if (lastError > 0) {
-        integral = 0;
-        setMotors(SEARCH_SPEED, -SEARCH_SPEED);
       } else {
-        integral = 0;
-        setMotors(-SEARCH_SPEED, SEARCH_SPEED);
+        double timeLost = (millis() - lastSeen) * 0.05;
+        if (timeLost > 100) {
+          if (lastError > 0) {
+            integral = 0;
+            setMotors(SEARCH_SPEED+timeLost, -SEARCH_SPEED+timeLost);
+          } else {
+            integral = 0;
+            setMotors(-SEARCH_SPEED+timeLost, SEARCH_SPEED+timeLost);
+          }
+        } else {
+          if (lastError > 0) {
+            integral = 0;
+            setMotors(SEARCH_SPEED, -SEARCH_SPEED);
+          } else {
+            integral = 0;
+            setMotors(-SEARCH_SPEED, SEARCH_SPEED);
+          }
+        }
       }
       wasSeen = seen;
     } else {
@@ -252,6 +263,7 @@ static void TaskLine(void* pvParameters)
         missCount = 0;
         if (lineLost) {
           lineLost = false;
+          lastSeen = 0;
           sendMsg(MSG_LINE_FOUND);
           sendMsg(MSG_STOP_LINE_SEARCH);
         }
@@ -259,6 +271,7 @@ static void TaskLine(void* pvParameters)
         missCount++;
         if (!lineLost && missCount >= LOST_COUNT) {
           lineLost = true;
+          lastSeen = millis();
           sendMsg(MSG_LINE_LOST);
           sendMsg(MSG_INIT_LINE_SEARCH);
         }
@@ -417,10 +430,10 @@ void setup()
   result = xTaskCreate(TaskUltrasonic, "Ultrasonic", 128, NULL, 2, NULL);
   Serial.println(result == pdPASS ? F("Ultrasonic OK") : F("Ultrasonic ERROR"));
 
-  result = xTaskCreate(TaskComms, "Comms", 192, NULL, 4, NULL);
+  result = xTaskCreate(TaskComms, "Comms", 192, NULL, 1, NULL);
   Serial.println(result == pdPASS ? F("Comms OK") : F("Comms ERROR"));
 
-  result = xTaskCreate(TaskPing, "Ping", 100, NULL, 1, NULL);
+  result = xTaskCreate(TaskPing, "Ping", 100, NULL, 0, NULL);
   Serial.println(result == pdPASS ? F("Ping OK") : F("Ping ERROR"));
 
 }
