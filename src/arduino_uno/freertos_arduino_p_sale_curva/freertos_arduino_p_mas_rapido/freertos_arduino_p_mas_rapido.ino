@@ -20,7 +20,7 @@
 #define SEARCH_INNER 0
 // #define KP 0.06
 #define KI 0.0
-#define KD 0.2
+#define KD 0.3
 #define INTEGRAL_MAX 3000
 
 #define PIN_RBGLED 4
@@ -29,13 +29,13 @@
 #define LINE_THRESHOLD 500
 #define LOST_COUNT 5
 
-#define OBSTACLE_CM 8
+#define OBSTACLE_CM 10
 #define SLOW_DOWN_CM 20
 #define CLEAR_CM 15
 #define NO_ECHO 999
 
 #define PERIOD_LINE 16
-#define PERIOD_ULTRASONIC 64
+#define PERIOD_ULTRASONIC 32
 #define PERIOD_PING 4000
 
 #define MSG_PING 0
@@ -54,10 +54,12 @@ volatile bool espReady = false;
 volatile bool lapRunning = false;
 volatile bool aproachEnd = false;
 volatile bool emergencyStop = false;
+volatile bool stopPending = false;
 volatile unsigned long lapStart = 0;
 volatile unsigned long totalReadings = 0;
 volatile unsigned long lineReadings = 0;
 
+volatile int loopsWithoutStop = 0;
 volatile int obstacleDistance = 0;
 volatile unsigned long lapTime = 0;
 volatile unsigned long visibleLine = 0;
@@ -127,7 +129,7 @@ int readDistanceCm()
   if (duration == 0) {
     return NO_ECHO;
   }
-  return duration * 0.0343 / 2.0;
+  return duration / 58.3; // es equivalente a: duration * 0.0343 / 2.0, se ha cambiado por "optimizar"
 }
 
 void setMotor(int pinDir, int pinPwm, int speed)
@@ -207,9 +209,9 @@ static void TaskLine(void* pvParameters)
         lastError = error;
 
         if (middle < LINE_THRESHOLD) {
-          KP = 0.18;
+          KP = 0.22;
         } else {
-          KP = 0.1;
+          KP = 0.12;
         }
 
         int correction = KP * error + KI * integral + KD * derivative;
@@ -295,18 +297,28 @@ static void TaskUltrasonic(void* pvParameters)
       if (lapRunning) {
         lapTime = millis() - lapStart;
         lapRunning = false;
+        stopPending = true;
+        loopsWithoutStop = 0;
 
         obstacleDistance = distance;
         if (totalReadings > 0) {
           visibleLine = lineReadings * 10000UL / totalReadings;
         }
-
+      }
+    } else if (obstacle && distance > CLEAR_CM) {
+      obstacle = false;
+    } 
+    
+    if (obstacle && stopPending) {
+      if (loopsWithoutStop < 5) {
+        loopsWithoutStop += 1;
+      } else {
+        obstacleDistance = distance;
+        stopPending = false;
         sendMsg(MSG_OBSTACLE);
         sendMsg(MSG_END_LAP);
         sendMsg(MSG_VISIBLE_LINE);
       }
-    } else if (obstacle && distance > CLEAR_CM) {
-      obstacle = false;
     }
 
     xTaskDelayUntil(&xLastWakeTime, (PERIOD_ULTRASONIC / portTICK_PERIOD_MS));
