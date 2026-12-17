@@ -92,7 +92,7 @@ void printMsg(byte type)
       break;
     case MSG_END_LAP:
       Serial.print(F("{\"a\":\"END_LAP\",\"t\":"));
-      Serial.print(lapTime);
+      Serial.print(millis() - lapStart);
       Serial.println(F("}"));
       break;
     case MSG_VISIBLE_LINE:
@@ -369,8 +369,8 @@ static void TaskComms(void* pvParameters)
 
           if (!espReady) {
             espReady = true;
-            Serial.println(F("{\"a\":\"START_LAP\"}"));
             lapStart = millis();
+            Serial.println(F("{\"a\":\"START_LAP\"}"));
             lapRunning = true;
           }
         }
@@ -411,13 +411,13 @@ void setup()
 
   BaseType_t result;
 
-  result = xTaskCreate(TaskLine, "Line", 160, NULL, 4, NULL);
+  result = xTaskCreate(TaskLine, "Line", 160, NULL, 3, NULL);
   Serial.println(result == pdPASS ? F("Line OK") : F("Line ERROR"));
 
-  result = xTaskCreate(TaskUltrasonic, "Ultrasonic", 128, NULL, 3, NULL);
+  result = xTaskCreate(TaskUltrasonic, "Ultrasonic", 128, NULL, 2, NULL);
   Serial.println(result == pdPASS ? F("Ultrasonic OK") : F("Ultrasonic ERROR"));
 
-  result = xTaskCreate(TaskComms, "Comms", 192, NULL, 2, NULL);
+  result = xTaskCreate(TaskComms, "Comms", 192, NULL, 4, NULL);
   Serial.println(result == pdPASS ? F("Comms OK") : F("Comms ERROR"));
 
   result = xTaskCreate(TaskPing, "Ping", 100, NULL, 1, NULL);
