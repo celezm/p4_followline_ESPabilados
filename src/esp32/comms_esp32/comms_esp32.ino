@@ -10,11 +10,11 @@ const char* ssid = "eduroam"; // eduroam SSID
 //#define WIFI_PASS "password"
 
 #define TEAM_NAME "ESPabilados"
-#define TEAM_ID "08"
+#define TEAM_ID "8"
 
 #define MQTT_SERVER "193.147.79.117"
 #define MQTT_PORT 21883
-#define MQTT_TOPIC "/SETR/2026/08/"
+#define MQTT_TOPIC "/SETR/2026/8/"
 
 #define RXD2 33
 #define TXD2 4
@@ -139,7 +139,7 @@ void readUno()
 
 void setup()
 {
-  Serial.begin(9600);
+  Serial.begin(115200);
   Serial2.begin(UNO_BAUD, SERIAL_8N1, RXD2, TXD2);
 }
 

@@ -15,12 +15,12 @@
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
 
-#define BASE_SPEED 160
+#define BASE_SPEED 150
 #define SEARCH_SPEED 100
 #define SEARCH_INNER 0
 // #define KP 0.06
 #define KI 0.0
-#define KD 0.14
+#define KD 0.18
 #define INTEGRAL_MAX 3000
 
 #define PIN_RBGLED 4
@@ -206,7 +206,7 @@ static void TaskLine(void* pvParameters)
         lastError = error;
 
         if (middle < LINE_THRESHOLD) {
-          KP = 0.28;
+          KP = 0.30;
         } else {
           KP = 0.14;
         }
