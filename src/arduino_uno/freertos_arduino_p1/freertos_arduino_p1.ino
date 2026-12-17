@@ -15,9 +15,9 @@
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
 
-#define BASE_SPEED 150
+#define BASE_SPEED 160
 #define SEARCH_SPEED 100
-#define SEARCH_INNER 0
+#define SEARCH_INNER 40
 // #define KP 0.06
 #define KI 0.0
 #define KD 0.18
@@ -171,6 +171,7 @@ static void TaskLine(void* pvParameters)
   int prevError = 0;
   long integral = 0;
   bool wasSeen = false;
+  int lastCorrection = 0;
 
   while (1)
   {
@@ -212,6 +213,7 @@ static void TaskLine(void* pvParameters)
         }
 
         int correction = KP * error + KI * integral + KD * derivative;
+        lastCorrection = correction;
         Serial.print("Error: ");
         Serial.println(correction);
         int leftSpeed = constrain(BASE_SPEED + correction, 0, 255);
@@ -221,6 +223,7 @@ static void TaskLine(void* pvParameters)
 
         if (aproachEnd) {
           int correction = KP * error + KI * integral + KD * derivative;
+          lastCorrection = correction;
           int leftSpeed = constrain(60 + correction, 0, 255);
           int rightSpeed = constrain(60 - correction, 0, 255);
           setMotors(leftSpeed, rightSpeed);
@@ -228,10 +231,10 @@ static void TaskLine(void* pvParameters)
 
       } else if (lastError > 0) {
         integral = 0;
-        setMotors(SEARCH_SPEED, SEARCH_INNER);
+        setMotors(SEARCH_SPEED+lastCorrection, SEARCH_SPEED-lastCorrection);
       } else {
         integral = 0;
-        setMotors(SEARCH_INNER, SEARCH_SPEED);
+        setMotors(SEARCH_SPEED-lastCorrection, SEARCH_SPEED+lastCorrection);
       }
       wasSeen = seen;
     } else {
