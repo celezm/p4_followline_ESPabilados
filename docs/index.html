@@ -32,8 +32,8 @@
     <section id="equipo">
       <h2>Equipo 8: ESPabilados</h2>
       <div class="grid">
-        <div class="card"><h3>[Nombre 1]</h3><p>[Rol]</p></div>
-        <div class="card"><h3>[Nombre 2]</h3><p>[Rol]</p></div>
+        <div class="card"><h3>Claudia Élez Mencía</h3></div>
+        <div class="card"><h3>Mario Casero Sández</h3></div>
       </div>
     </section>
 
@@ -48,13 +48,20 @@
 
     <section id="arquitectura">
       <h2>Arquitectura</h2>
-      <p class="todo">Para el desarrollo de la práctica, se ha decidido utilizar FreeRTOS</p>
+      <p class="todo">
+        Para el desarrollo de la práctica, hemos decidido utilizar FreeRTOS para poder
+        gestionar las diferentes tareas en tiempo real. Hemos asignado las prioridades dependiendo de la
+        urgencia de las tareas y del riesgo que corremos si alguna se retrasa. Por ello las tareas del
+        siguelineas y el ultrasonidos, que se encargan de evitar que el coche descarrile o choque, tienen más
+        prioridad que las tareas de comunicación y ping, que solo se encargan de actualizar al servidor del
+        estado y buen funcionamiento del robot. Aquí hay una tabla con el resumen de las tareas:
+      </p>
       <table>
         <tr><th>Tarea</th><th>Periodo</th><th>Prioridad</th><th>Función</th></tr>
-        <tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
-        <tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
-        <tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
-        <tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
+        <tr><td>Line</td><td>[ ]</td><td>3</td><td>TaskLine</td></tr>
+        <tr><td>Ultrasonic</td><td>[ ]</td><td>2</td><td>TaskUltrasonic</td></tr>
+        <tr><td>Comms</td><td>[ ]</td><td>1</td><td>TaskComms</td></tr>
+        <tr><td>Ping</td><td>[ ]</td><td>0</td><td>TaskPing</td></tr>
       </table>
     </section>
 
@@ -66,12 +73,40 @@
 
     <section id="control">
       <h2>Control</h2>
-      <p class="todo">[Vuestro texto]</p>
+      <p class="todo">
+        Para el control del siguelineas, hemos implementado un controlador PD al error obtenido
+        por los 3 sensores infra-rojos de la parte inferior del coche. Para calcular dicho error, averiguamos 
+        la diferencia entre la luz reflejada detectada por el infra-rojo derecho y el izquierdo. Así, si el
+        sensor derecho detecta una superficie más clara que el izquierdo, el coche girará hacia la izquierda y
+        viceversa. Calculamos el error con este metodo y no con valores fijos para poder adapatarnos a cambios
+        de iluminación o de superficies, siendo la única condición para que el programa funcione que la linea a
+        seguir sea más oscura que el resto del suelo. Una vez encontrado el error, le aplicamos un controlador 
+        PD para poder corregir la posición a tiempo sin sobreoscilar demasiado. El código tiene tambien implementado
+        un componente integral el cual hemos optado por no acabar usando debido a que no existia un error persistente
+        demasiado grande del que preocuparnos. Por útlimo, restamos y sumamos la corrección obtenida a la velocidad
+        base de las ruedas correspondientes para poder realizar el giro antes mencionado. Además de esto, disponemos
+        de un detector infra-rojo central que, de no detectar el la linea, nos indicaría que el coche se ha alejado
+        bastante del rumbo deseado. Por lo tanto, aumentaremos el componenete proporcional del controlador para que
+        el giro sea aún más pronunciado.
+      </p>
+      <p class="todo">
+        Todos los valores de constantes de esta y otras partes del programa han sido elegidas pensando en los requisitos
+        del ejercicio y la eficiencia de la ejecución en circuito propuesto en el laboratorio.
+      </p>
     </section>
 
     <section id="busqueda">
       <h2>Búsqueda de línea</h2>
-      <p class="todo">[Vuestro texto]</p>
+      <p class="todo">
+        En el caso de que el coche pierda completamente la linea, es decir, que los 3 sensores infra-rojos obtengan
+        mediciones inferiores a un umbral concreto, hemos implementad un sistema de busqueda y recuperación de la
+        linea en 2 fases. Primero, el coche girará sobre si mismo en la dirección de el último error detectado. De esta
+        manera conseguimos recuperar la linea la gran mayoría de las veces rapidamente y sin movernos del sitio. Sin
+        embargo, si en menos de 2 segundos desde que perdio la linea no la ha encontrado (equivalente a una vuelta entera
+        sobre si mismo), pasaremos en la fase 2 de la busqueda, dónde empezará a realizar un trayectoria circular con
+        un radio cada vez más amplio. De esta manera, podemos recuperar la linea aunque el coche se halla alejado bastante
+        de ella.
+      </p>
     </section>
 
     <section id="parada">
@@ -82,7 +117,7 @@
     <section id="problemas">
       <h2>Problemas y soluciones</h2>
       <div class="card">
-        <p class="todo">[Problema → causa → solución]</p>
+        <p class="todo">Ninguno porque somos muy listos y muy guapos</p>
       </div>
     </section>
 
