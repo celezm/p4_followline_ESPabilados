@@ -302,3 +302,6 @@ tr:first-child th:last-child { border-top-right-radius: calc(var(--radius) - 1px
 }
 #resultados > h3 + p { color: var(--muted); }
 
+
+.grid .card h3 a { color: inherit; border-bottom: 2px solid var(--accent-soft); transition: color 0.15s, border-color 0.15s; }
+.grid .card h3 a:hover { color: var(--accent-strong); border-color: var(--accent); text-decoration: none; }

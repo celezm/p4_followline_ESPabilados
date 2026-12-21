@@ -32,16 +32,18 @@
     <section id="equipo">
       <h2>Equipo 8: ESPabilados</h2>
       <div class="grid">
-        <div class="card"><h3>Claudia Élez Mencía</h3></div>
-        <div class="card"><h3>Mario Casero Sández</h3></div>
+        <div class="card"><h3><a href="https://github.com/celezm" target="_blank" rel="noopener">Claudia Élez Mencía</a></h3></div>
+        <div class="card"><h3><a href="https://github.com/MarioC05" target="_blank" rel="noopener">Mario Casero Sández</a></h3></div>
       </div>
     </section>
 
     <section id="hardware">
       <h2>Hardware</h2>
       <p>
-        Para este proyecto, hemos utilizado el kit ELEGOO SMART ROBOT CAR 4.0, que consta de un robot con
-        una ESP32 y un Arduino UNO.
+        Para este proyecto, hemos utilizado el kit ELEGOO SMART ROBOT CAR 4.0, que consta de
+        un robot con una ESP32 y un Arduino UNO, como placas para programar y varios sensores y actuadores,
+        entre los que se encuentran: las 4 ruedas, los sensores infrarrojos y el sensor ultrasonidos, que son los que
+        utilizaremos principalmente para la programación del siguelineas.
       </p>
       <figure>
         <img src="img/foto_robot.jpg" alt="Robot utilizado">
@@ -50,6 +52,10 @@
 
     <section id="arquitectura">
       <h2>Arquitectura</h2>
+
+      <p>Todo el código de la práctica (Arduino y ESP32), junto con las versiones intermedias que probamos,
+        está disponible en nuestro repositorio de GitHub:
+        <a href="https://github.com/celezm/p4_followline_ESPabilados">https://github.com/celezm/p4_followline_ESPabilados</a></p>
       <p>
         Para el desarrollo de la práctica, hemos decidido utilizar FreeRTOS para poder
         gestionar las diferentes tareas en tiempo real. Hemos asignado las prioridades dependiendo de la
@@ -164,12 +170,10 @@
         10 cm, el coche frenará por completo.
       </p>
       <p>
-        Todas las variables de esta maniobra han sido elegidas para que la posición final del 
-        robot sea a entre 8 y 5 cm del obstáculo final.
+        Estas varias variables permiten que el robot frene entre 8 y 5 cm del obstáculo.
       </p>
       <p>
-        El coche solo terminará la carrera cuando haya recibido varias mediciones 
-        iguales del ultrasonidos después de frenar, pues se deducirá que es porque se ha detenido por completo. Solo entonces mandará 
+        El coche solo terminará la carrera después de frenar, tras 5 ciclos con medidas similares del ultrasonidos, pues se deducirá que es porque se ha detenido por completo. Solo entonces mandará 
         los mensajes pertinentes, incluyendo la medición actual al obstáculo.
       </p>
     </section>
@@ -228,7 +232,7 @@
       </div>
 
       <h3>Versión rápida</h3>
-      <p>Más velocidad en recta y búsqueda de línea en dos fases: se gana tiempo a costa de perder la línea más veces.</p>
+      <p>Más velocidad en recta: se gana tiempo a costa de perder la línea más veces.</p>
       <div class="stats"><div class="stat"><span class="value">9,70 s</span><span class="name">Tiempo de vuelta</span></div><div class="stat"><span class="value">5 cm</span><span class="name">Distancia de parada</span></div><div class="stat"><span class="value">89,68 %</span><span class="name">Línea visible</span></div><div class="stat"><span class="value">4</span><span class="name">Pérdidas recuperadas</span></div></div>
       <pre class="log">/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"START_LAP"}
 /SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":0}
@@ -257,7 +261,7 @@
         <video src="videos/vuelta_rapida.mp4" title="Versión rápida" controls preload="metadata"></video>
       </div>
 
-      <p>La versión rápida reduce el tiempo de vuelta en 1,8 s (un 15,6 %) respecto a la segura, pero pierde la línea
+      <p>La versión rápida reduce el tiempo de vuelta en 1,8 s (un 15,7 %) respecto a la segura, pero pierde la línea
         cuatro veces en lugar de una y mantiene la línea visible durante un 4,3 % menos de la vuelta. En ambas, el
         sistema de búsqueda recuperó la línea siempre y el coche se detuvo ante el obstáculo a 5 o 6 cm.
       </p>
