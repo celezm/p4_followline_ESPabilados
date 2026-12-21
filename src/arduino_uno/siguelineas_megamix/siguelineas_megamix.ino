@@ -16,7 +16,7 @@
 #define PIN_Motor_PWMB 6
 
 #define BASE_SPEED 140
-#define SEARCH_SPEED 80
+#define SEARCH_SPEED 60
 #define SEARCH_INNER 0
 // #define KP 0.06
 #define KI 0.0
