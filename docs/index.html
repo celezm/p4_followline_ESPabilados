@@ -168,32 +168,62 @@
     <section id="resultados">
       <h2>Resultados</h2>
 
-      <p>En este apartado, analizamos los resultados de una de las ejecuciones de nuestro código seguro, probadas en
-        el circuito del laboratorio.
+      <p>En este apartado analizamos dos ejecuciones en el circuito del laboratorio: la de nuestro código seguro y la
+        de nuestro código rápido. Los mensajes mostrados son los publicados en el servidor MQTT durante cada vuelta.
       </p>
 
-      <div class="stats">
-        <div class="stat"><span class="value">9,67 s </span><span class="name">Tiempo de vuelta</span></div>
-        <div class="stat"><span class="value">7  </span><span class="name">Parada</span></div>
-        <div class="stat"><span class="value">96,9 % </span><span class="name">Línea visible</span></div>
-        <div class="stat"><span class="value">1 </span><span class="name">Pérdidas recuperadas</span></div>
-      </div>
-
+      <h3>Versión segura</h3>
+      <p>Velocidad base moderada, priorizando no salirse de la línea.</p>
+      <div class="stats"><div class="stat"><span class="value">11,50 s</span><span class="name">Tiempo de vuelta</span></div><div class="stat"><span class="value">6 cm</span><span class="name">Distancia de parada</span></div><div class="stat"><span class="value">93,97 %</span><span class="name">Línea visible</span></div><div class="stat"><span class="value">1</span><span class="name">Pérdidas recuperadas</span></div></div>
       <pre class="log">/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"START_LAP"}
 /SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":1}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":4002}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_LOST"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"INIT_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_FOUND"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"STOP_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":8005}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"OBSTACLE_DETECTED","distance":6}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"END_LAP","time":11504}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"VISIBLE_LINE","value":93.97}</pre>
+      <div class="video">
+        <video src="videos/vuelta_segura.mp4" title="Versión segura" controls preload="metadata"></video>
+      </div>
+
+      <h3>Versión rápida</h3>
+      <p>Más velocidad en recta y búsqueda de línea en dos fases: se gana tiempo a costa de perder la línea más veces.</p>
+      <div class="stats"><div class="stat"><span class="value">9,70 s</span><span class="name">Tiempo de vuelta</span></div><div class="stat"><span class="value">5 cm</span><span class="name">Distancia de parada</span></div><div class="stat"><span class="value">89,68 %</span><span class="name">Línea visible</span></div><div class="stat"><span class="value">4</span><span class="name">Pérdidas recuperadas</span></div></div>
+      <pre class="log">/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"START_LAP"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":0}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_LOST"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"INIT_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_FOUND"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"STOP_LINE_SEARCH"}
 /SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":4000}
 /SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_LOST"}
 /SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"INIT_LINE_SEARCH"}
 /SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_FOUND"}
 /SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"STOP_LINE_SEARCH"}
-/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":8003}
-/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"OBSTACLE_DETECTED","distance":7}
-/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"END_LAP","time":9673}
-/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"VISIBLE_LINE","value":96.88}</pre>
-
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_LOST"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"INIT_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_FOUND"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"STOP_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":8002}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_LOST"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"INIT_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_FOUND"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"STOP_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"OBSTACLE_DETECTED","distance":5}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"END_LAP","time":9700}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"VISIBLE_LINE","value":89.68}</pre>
       <div class="video">
-        <iframe src="https://www.youtube.com/embed/[ID_DEL_VIDEO]" title="Vídeo de la vuelta" allowfullscreen></iframe>
+        <video src="videos/vuelta_rapida.mp4" title="Versión rápida" controls preload="metadata"></video>
       </div>
+
+      <p>La versión rápida reduce el tiempo de vuelta en 1,8 s (un 15,6 %) respecto a la segura, pero pierde la línea
+        cuatro veces en lugar de una y mantiene la línea visible durante un 4,3 % menos de la vuelta. En ambas, el
+        sistema de búsqueda recuperó la línea siempre y el coche se detuvo ante el obstáculo a 5 o 6 cm.
+      </p>
     </section>
 
   </main>
