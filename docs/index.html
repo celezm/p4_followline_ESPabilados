@@ -39,7 +39,10 @@
 
     <section id="hardware">
       <h2>Hardware</h2>
-      <p class="todo">[Vuestro texto]</p>
+      <p>
+        Para este proyecto, hemos utilizado el kit ELEGOO SMART ROBOT CAR 4.0, que consta de un robot con
+        una ESP32 y un Arduino UNO.
+      </p>
       <figure>
         <img src="img/robot.jpg" alt="Robot">
         <figcaption>[Pie de foto]</figcaption>
@@ -48,7 +51,7 @@
 
     <section id="arquitectura">
       <h2>Arquitectura</h2>
-      <p class="todo">
+      <p>
         Para el desarrollo de la práctica, hemos decidido utilizar FreeRTOS para poder
         gestionar las diferentes tareas en tiempo real. Hemos asignado las prioridades dependiendo de la
         urgencia de las tareas y del riesgo que corremos si alguna se retrasa. Por ello las tareas del
@@ -56,31 +59,43 @@
         prioridad que las tareas de comunicación y ping, que solo se encargan de actualizar al servidor del
         estado y buen funcionamiento del robot. Aquí hay una tabla con el resumen de las tareas:
       </p>
-      <table>
-        <tr><th>Tarea</th><th>Periodo</th><th>Prioridad</th><th>Función</th></tr>
-        <tr><td>Line</td><td>[ ]</td><td>3</td><td>TaskLine</td></tr>
-        <tr><td>Ultrasonic</td><td>[ ]</td><td>2</td><td>TaskUltrasonic</td></tr>
-        <tr><td>Comms</td><td>[ ]</td><td>1</td><td>TaskComms</td></tr>
-        <tr><td>Ping</td><td>[ ]</td><td>0</td><td>TaskPing</td></tr>
-      </table>
+
+      <div class="table-wrap">
+        <table>
+          <tr><th>Tarea</th><th>Periodo</th><th>Prioridad</th><th>Qué hace</th></tr>
+          <tr><td><code>TaskLine</code></td><td>16 ms</td><td>3</td><td> Comportamiento siguelineas: lectura de los IR y actuación de los motores </td></tr>
+          <tr><td><code>TaskUltrasonic</code></td><td>32 ms</td><td>2</td><td>Lectura del sensor de ultrasonidos</td></tr>
+          <tr><td><code>TaskComms</code></td><td>Aperiódica</td><td>1</td><td>Encargado de la comunicación serie ESP-Arduino</td></tr>
+          <tr><td><code>TaskPing</code></td><td>4000 ms</td><td>0</td><td>Pings</td></tr>
+        </table>
+      </div>
+
     </section>
 
     <section id="comunicacion">
-      <h2>Comunicación</h2>
-      <p class="todo">[Vuestro texto]</p>
-      <pre>[Ejemplo de mensaje]</pre>
+      <h2>Comunicación Serie: ESP32 - Arduino</h2>
+      <p>
+        Para comunicar ambas placas, hemos desarrollado un protocolo serial, que consiste en mandar un mensaje tipo json, pero más sencillo y corto, dependiendo del tipo de acción, para que la ESP32 "decida" qué publicar y rellenar los campos pendientes (tiempo / id / nombre de grupo).
+        Estos son los posibles campos que pudiera tener un mensaje, varían en función de la situación, el
+        único campo que no es opcional es el de acción, los demás pueden no estar.</p>
+      <pre>{
+    "a": "ACTION_STR", // Puede ser LAP_START/END, PING, LINE_LOST/FOUND, OBSTACLE_DETECTED, VISIBLE_LINE
+    "t": time,
+    "d": obstacle_cms,
+    "v": visible_line
+}</pre>
     </section>
 
     <section id="control">
       <h2>Control</h2>
-      <p class="todo">
+      <p>
         Para el control del siguelineas, hemos implementado un controlador PD al error obtenido
-        por los 3 sensores infra-rojos de la parte inferior del coche. Para calcular dicho error, averiguamos 
+        por los 3 sensores infra-rojos de la parte inferior del coche. Para calcular dicho error, averiguamos
         la diferencia entre la luz reflejada detectada por el infra-rojo derecho y el izquierdo. Así, si el
         sensor derecho detecta una superficie más clara que el izquierdo, el coche girará hacia la izquierda y
         viceversa. Calculamos el error con este metodo y no con valores fijos para poder adapatarnos a cambios
         de iluminación o de superficies, siendo la única condición para que el programa funcione que la linea a
-        seguir sea más oscura que el resto del suelo. Una vez encontrado el error, le aplicamos un controlador 
+        seguir sea más oscura que el resto del suelo. Una vez encontrado el error, le aplicamos un controlador
         PD para poder corregir la posición a tiempo sin sobreoscilar demasiado. El código tiene tambien implementado
         un componente integral el cual hemos optado por no acabar usando debido a que no existia un error persistente
         demasiado grande del que preocuparnos. Por útlimo, restamos y sumamos la corrección obtenida a la velocidad
@@ -89,7 +104,7 @@
         bastante del rumbo deseado. Por lo tanto, aumentaremos el componenete proporcional del controlador para que
         el giro sea aún más pronunciado.
       </p>
-      <p class="todo">
+      <p>
         Todos los valores de constantes de esta y otras partes del programa han sido elegidas pensando en los requisitos
         del ejercicio y la eficiencia de la ejecución en circuito propuesto en el laboratorio.
       </p>
@@ -97,7 +112,7 @@
 
     <section id="busqueda">
       <h2>Búsqueda de línea</h2>
-      <p class="todo">
+      <p>
         En el caso de que el coche pierda completamente la linea, es decir, que los 3 sensores infra-rojos obtengan
         mediciones inferiores a un umbral concreto, hemos implementad un sistema de busqueda y recuperación de la
         linea en 2 fases. Primero, el coche girará sobre si mismo en la dirección de el último error detectado. De esta
@@ -116,18 +131,51 @@
 
     <section id="problemas">
       <h2>Problemas y soluciones</h2>
-      <div class="card">
-        <p class="todo">Ninguno porque somos muy listos y muy guapos</p>
+      <div class="problems">
+        <div class="card problem">
+          <h3>Recuperación de la línea</h3>
+          <p><strong>Problema:</strong> <span class="todo">[ ]</span></p>
+          <p><strong>Solución:</strong> <span class="todo">[ ]</span></p>
+        </div>
+        <div class="card problem">
+          <h3>Distribución de periodos</h3>
+          <p><strong>Problema:</strong> <span class="todo">[ ]</span></p>
+          <p><strong>Solución:</strong> <span class="todo">[ ]</span></p>
+        </div>
+        <div class="card problem">
+          <h3>Frenada ante el obstáculo</h3>
+          <p><strong>Problema:</strong> <span class="todo">[ ]</span></p>
+          <p><strong>Solución:</strong> <span class="todo">[ ]</span></p>
+        </div>
       </div>
     </section>
 
     <section id="resultados">
       <h2>Resultados</h2>
-      <table>
-        <tr><th>Vuelta</th><th>Tiempo</th><th>Línea visible</th><th>Distancia</th></tr>
-        <tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
-        <tr><td>[ ]</td><td>[ ]</td><td>[ ]</td><td>[ ]</td></tr>
-      </table>
+
+      <p>En este apartado, analizamos los resultados de una de las ejecuciones de nuestro código seguro, probadas en
+        el circuito del laboratorio.
+      </p>
+
+      <div class="stats">
+        <div class="stat"><span class="value">9,67 s </span><span class="name">Tiempo de vuelta</span></div>
+        <div class="stat"><span class="value">7  </span><span class="name">Parada</span></div>
+        <div class="stat"><span class="value">96,9 % </span><span class="name">Línea visible</span></div>
+        <div class="stat"><span class="value">1 </span><span class="name">Pérdidas recuperadas</span></div>
+      </div>
+
+      <pre class="log">/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"START_LAP"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":1}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":4000}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_LOST"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"INIT_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"LINE_FOUND"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"STOP_LINE_SEARCH"}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"PING","time":8003}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"OBSTACLE_DETECTED","distance":7}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"END_LAP","time":9673}
+/SETR/2026/8/ {"team_name":"ESPabilados","id":"8","action":"VISIBLE_LINE","value":96.88}</pre>
+
       <div class="video">
         <iframe src="https://www.youtube.com/embed/[ID_DEL_VIDEO]" title="Vídeo de la vuelta" allowfullscreen></iframe>
       </div>
