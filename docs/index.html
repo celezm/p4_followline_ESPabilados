@@ -162,7 +162,7 @@
       <h2>Parada ante el obstáculo</h2>
       <p>
         El ultrasonidos obtiene mediciones de distancia enfrente del robot cada cierto tiempo, gracias a la tarea 
-        TaskUltrasonic.
+        TaskUltrasonic. Para evitar que lecturas erróneas del sensor ultrasonidos afecten al control, nos quedamos con la mediana de las últimas 3 medidas.
       </p>
       <p>
         Cuando detecta un obstáculo a menos de 20 cm de distancia, inicia el proceso de acercamiento a la parada, 
