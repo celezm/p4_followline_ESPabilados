@@ -126,7 +126,15 @@
 
     <section id="parada">
       <h2>Parada ante el obstáculo</h2>
-      <p class="todo">[Vuestro texto]</p>
+      <p>
+        El ultrasonidos obtiene mediciones de distancia enfrente del robot cada cierto tiempo, gracias a la tarea 
+        TaskUltrasonic. Cuando detecta un obstáculo a menos de 20 cm de distancia, inicia el proceso de acercamiento a la parada, 
+        dónde reduce la velocidad base del coche, para que no tenga que frenar de golpe. Cuando se detecte el obstáculo a menos de 
+        10 cm, el coche frenará por completo. Todas las variables de esta maniobra han sido elegidas para que la posición final del 
+        robot sea a entre 8 y 5 cm del obstáculo final. El coche solo terminará la carrera cuando haya recibido varias mediciones 
+        iguales del ultrasonidos después de frenar, pues se deducirá que es porque se ha detenido por completo. Solo entonces mandará 
+        los mensajes pertinentes, incluyendo la medición actual al obstáculo.
+      </p>
     </section>
 
     <section id="problemas">
@@ -134,8 +142,14 @@
       <div class="problems">
         <div class="card problem">
           <h3>Recuperación de la línea</h3>
-          <p><strong>Problema:</strong> <span class="todo">[ ]</span></p>
-          <p><strong>Solución:</strong> <span class="todo">[ ]</span></p>
+          <p><strong>Problema:</strong> <span>
+            Al intentar recuperar la linea, puede cogerla en dirección contraria
+          </span></p>
+          <p><strong>Solución:</strong> <span>
+            La fase inicial de la busqueda de linea no se mueve del sitio y gira hacia dónde detecto el útlimo error
+            por lo que si vuelve a encontrar la linea, será en la dirección correcta. La segunda fase no es tan segura,
+            pero el ratio de aumento de ángulo de giro favorece mantener la orientación en la mayoría de casos.
+          </span></p>
         </div>
         <div class="card problem">
           <h3>Distribución de periodos</h3>

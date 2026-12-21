@@ -15,13 +15,13 @@
 #define PIN_Motor_BIN_1 8
 #define PIN_Motor_PWMB 6
 
-#define BASE_STRAIGHT 180
-#define BASE_CURVE 140
+#define BASE_STRAIGHT 220
+#define BASE_CURVE 130
 #define APPROACH_SPEED 60
 #define SEARCH_SPEED 80
 #define SEARCH_INNER 0
 #define KI 0.0
-#define KD 0.3
+#define KD 0.4
 #define INTEGRAL_MAX 3000
 
 #define PIN_RBGLED 4
@@ -210,7 +210,7 @@ static void TaskLine(void* pvParameters)
 
         int base;
         if (middle < LINE_THRESHOLD) {
-          KP = 0.22;
+          KP = 0.24;
           base = BASE_CURVE;
         } else {
           KP = 0.12;
