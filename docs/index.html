@@ -44,8 +44,7 @@
         una ESP32 y un Arduino UNO.
       </p>
       <figure>
-        <img src="img/robot.jpg" alt="Robot">
-        <figcaption>[Pie de foto]</figcaption>
+        <img src="img/foto_robot.jpg" alt="Robot utilizado">
       </figure>
     </section>
 
@@ -54,10 +53,16 @@
       <p>
         Para el desarrollo de la práctica, hemos decidido utilizar FreeRTOS para poder
         gestionar las diferentes tareas en tiempo real. Hemos asignado las prioridades dependiendo de la
-        urgencia de las tareas y del riesgo que corremos si alguna se retrasa. Por ello las tareas del
+        urgencia de las tareas y del riesgo que corremos si alguna se retrasa.
+      </p>
+      <p>
+        Por ello las tareas del
         siguelineas y el ultrasonidos, que se encargan de evitar que el coche descarrile o choque, tienen más
         prioridad que las tareas de comunicación y ping, que solo se encargan de actualizar al servidor del
-        estado y buen funcionamiento del robot. Aquí hay una tabla con el resumen de las tareas:
+        estado y buen funcionamiento del robot.
+      </p>
+      <p>
+        Aquí hay una tabla con el resumen de las tareas:
       </p>
 
       <div class="table-wrap">
@@ -76,6 +81,8 @@
       <h2>Comunicación Serie: ESP32 - Arduino</h2>
       <p>
         Para comunicar ambas placas, hemos desarrollado un protocolo serial, que consiste en mandar un mensaje tipo json, pero más sencillo y corto, dependiendo del tipo de acción, para que la ESP32 "decida" qué publicar y rellenar los campos pendientes (tiempo / id / nombre de grupo).
+      </p>
+      <p>
         Estos son los posibles campos que pudiera tener un mensaje, varían en función de la situación, el
         único campo que no es opcional es el de acción, los demás pueden no estar.</p>
       <pre>{
@@ -90,16 +97,31 @@
       <h2>Control</h2>
       <p>
         Para el control del siguelineas, hemos implementado un controlador PD al error obtenido
-        por los 3 sensores infra-rojos de la parte inferior del coche. Para calcular dicho error, averiguamos
+        por los 3 sensores infra-rojos de la parte inferior del coche.
+      </p>
+      <p>
+        Para calcular dicho error, averiguamos
         la diferencia entre la luz reflejada detectada por el infra-rojo derecho y el izquierdo. Así, si el
         sensor derecho detecta una superficie más clara que el izquierdo, el coche girará hacia la izquierda y
-        viceversa. Calculamos el error con este metodo y no con valores fijos para poder adapatarnos a cambios
+        viceversa.
+      </p>
+      <p>
+        Calculamos el error con este metodo y no con valores fijos para poder adapatarnos a cambios
         de iluminación o de superficies, siendo la única condición para que el programa funcione que la linea a
-        seguir sea más oscura que el resto del suelo. Una vez encontrado el error, le aplicamos un controlador
+        seguir sea más oscura que el resto del suelo.
+      </p>
+      <p>
+        Una vez encontrado el error, le aplicamos un controlador
         PD para poder corregir la posición a tiempo sin sobreoscilar demasiado. El código tiene tambien implementado
         un componente integral el cual hemos optado por no acabar usando debido a que no existia un error persistente
-        demasiado grande del que preocuparnos. Por útlimo, restamos y sumamos la corrección obtenida a la velocidad
-        base de las ruedas correspondientes para poder realizar el giro antes mencionado. Además de esto, disponemos
+        demasiado grande del que preocuparnos.
+      </p>
+      <p>
+        Por útlimo, restamos y sumamos la corrección obtenida a la velocidad
+        base de las ruedas correspondientes para poder realizar el giro antes mencionado.
+      </p>
+      <p>
+        Además de esto, disponemos
         de un detector infra-rojo central que, de no detectar el la linea, nos indicaría que el coche se ha alejado
         bastante del rumbo deseado. Por lo tanto, aumentaremos el componenete proporcional del controlador para que
         el giro sea aún más pronunciado.
@@ -115,8 +137,14 @@
       <p>
         En el caso de que el coche pierda completamente la linea, es decir, que los 3 sensores infra-rojos obtengan
         mediciones inferiores a un umbral concreto, hemos implementad un sistema de busqueda y recuperación de la
-        linea en 2 fases. Primero, el coche girará sobre si mismo en la dirección de el último error detectado. De esta
-        manera conseguimos recuperar la linea la gran mayoría de las veces rapidamente y sin movernos del sitio. Sin
+        linea en 2 fases.
+      </p>
+      <p>
+        Primero, el coche girará sobre si mismo en la dirección de el último error detectado. De esta
+        manera conseguimos recuperar la linea la gran mayoría de las veces rapidamente y sin movernos del sitio.
+      </p>
+      <p>
+        Sin
         embargo, si en menos de 2 segundos desde que perdio la linea no la ha encontrado (equivalente a una vuelta entera
         sobre si mismo), pasaremos en la fase 2 de la busqueda, dónde empezará a realizar un trayectoria circular con
         un radio cada vez más amplio. De esta manera, podemos recuperar la linea aunque el coche se halla alejado bastante
@@ -128,10 +156,19 @@
       <h2>Parada ante el obstáculo</h2>
       <p>
         El ultrasonidos obtiene mediciones de distancia enfrente del robot cada cierto tiempo, gracias a la tarea 
-        TaskUltrasonic. Cuando detecta un obstáculo a menos de 20 cm de distancia, inicia el proceso de acercamiento a la parada, 
+        TaskUltrasonic.
+      </p>
+      <p>
+        Cuando detecta un obstáculo a menos de 20 cm de distancia, inicia el proceso de acercamiento a la parada, 
         dónde reduce la velocidad base del coche, para que no tenga que frenar de golpe. Cuando se detecte el obstáculo a menos de 
-        10 cm, el coche frenará por completo. Todas las variables de esta maniobra han sido elegidas para que la posición final del 
-        robot sea a entre 8 y 5 cm del obstáculo final. El coche solo terminará la carrera cuando haya recibido varias mediciones 
+        10 cm, el coche frenará por completo.
+      </p>
+      <p>
+        Todas las variables de esta maniobra han sido elegidas para que la posición final del 
+        robot sea a entre 8 y 5 cm del obstáculo final.
+      </p>
+      <p>
+        El coche solo terminará la carrera cuando haya recibido varias mediciones 
         iguales del ultrasonidos después de frenar, pues se deducirá que es porque se ha detenido por completo. Solo entonces mandará 
         los mensajes pertinentes, incluyendo la medición actual al obstáculo.
       </p>
